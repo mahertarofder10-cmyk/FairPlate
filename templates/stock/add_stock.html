@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Add Stock Item</h1>
+
+{% if error %}
+<p style="color: red; font-weight: bold;">{{ error }}</p>
+{% endif %}
+
+<form method="POST">
+	<p>
+		<label for="name">Item Name:</label><br>
+		<input type="text" id="name" name="name" value="{{ name or '' }}">
+	</p>
+
+	<p>
+		<label for="category">Category:</label><br>
+		<select id="category" name="category">
+			<option value="Food" {% if category == 'Food' %}selected{% endif %}>Food</option>
+			<option value="Clothes" {% if category == 'Clothes' %}selected{% endif %}>Clothes</option>
+		</select>
+	</p>
+
+	<p>
+		<label for="quantity">Quantity:</label><br>
+		<input type="number" id="quantity" name="quantity" value="{{ quantity or 1 }}">
+	</p>
+
+	<p>
+		<label for="expiry_date">Expiry Date (required for Food):</label><br>
+		<input type="date" id="expiry_date" name="expiry_date" value="{{ expiry_date or '' }}">
+	</p>
+
+	<p>
+		<label for="size">Size (required for Clothes, e.g. S, M, L, XL):</label><br>
+		<input type="text" id="size" name="size" value="{{ size or '' }}">
+	</p>
+
+	<button type="submit">Save Item</button>
+	<a href="{{ url_for('stock.stock_list') }}">Cancel</a>
+</form>
+{% endblock %}
