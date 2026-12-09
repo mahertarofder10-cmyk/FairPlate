@@ -1,5 +1,36 @@
 {% extends "base.html" %}
 {% block content %}
 <h1>Order items</h1>
-<p>Coming soon (Issue #7).</p>
+<p>Choose what you need. Your order is private, and you collect it from a locker with a code.</p>
+<p><strong>Rule:</strong> 1 order per week, so there is enough for everyone.</p>
+
+{% if items %}
+<form method="post" action="{{ url_for('orders.place_order') }}">
+    <table>
+        <tr>
+            <th>Item</th>
+            <th>Type</th>
+            <th>Size / Best before</th>
+            <th>Available</th>
+            <th>How many?</th>
+        </tr>
+        {% for item in items %}
+        <tr>
+            <td>{{ item["name"] }}</td>
+            <td>{{ item["category"] }}</td>
+            <td>{{ item["size"] or item["expiry_date"] or "-" }}</td>
+            <td>{{ item["quantity"] }}</td>
+            <td>
+                <label for="qty-{{ item['id'] }}" class="hidden-label">How many {{ item["name"] }}</label>
+                <input type="number" id="qty-{{ item['id'] }}" name="qty_{{ item['id'] }}"
+                       min="0" max="{{ item['quantity'] }}" value="0" class="qty-input">
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+    <button type="submit" class="main-button">Place order</button>
+</form>
+{% else %}
+<p>Sorry, there is nothing available right now. Please check again later.</p>
+{% endif %}
 {% endblock %}

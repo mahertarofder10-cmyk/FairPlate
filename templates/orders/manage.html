@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Manage orders</h1>
+<p>Pack each order, then mark it Ready and put it in a locker. For privacy, only the order number is shown.</p>
+
+{% if orders %}
+<table>
+	<tr>
+		<th>Order</th>
+		<th>Items</th>
+		<th>Date</th>
+		<th>Status</th>
+		<th>Next step</th>
+	</tr>
+	{% for order in orders %}
+	<tr>
+		<td>#{{ order["id"] }}</td>
+		<td>{{ order["item_list"] }}</td>
+		<td>{{ order["created_at"][:10] }}</td>
+		<td><span class="status {{ order['status'] | lower }}">{{ order["status"] }}</span></td>
+		<td>
+			{% if order["status"] in ["Ordered", "Packed"] %}
+				{% set next = statuses[statuses.index(order["status"]) + 1] %}
+				<form method="post" action="{{ url_for('orders.next_status', order_id=order['id']) }}" class="inline-form">
+					<button type="submit">Mark as {{ next }}</button>
+				</form>
+			{% elif order["status"] == "Ready" %}
+				Waiting for collection
+			{% else %}
+				Done
+			{% endif %}
+		</td>
+	</tr>
+	{% endfor %}
+</table>
+{% else %}
+<p>No orders yet.</p>
+{% endif %}
+{% endblock %}

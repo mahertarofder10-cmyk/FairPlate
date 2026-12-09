@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>FairPlate</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='orders.css') }}">
 </head>
 <body>
     <nav>
@@ -13,9 +14,11 @@
         {% set role = session.get("role") %}
         {% if role == "recipient" %}
             <a href="{{ url_for('orders.browse') }}">Order items</a>
+            <a href="{{ url_for('orders.my_orders') }}">My orders</a>
         {% endif %}
         {% if role in ["staff", "admin"] %}
             <a href="{{ url_for('stock.stock_list') }}">Stock</a>
+            <a href="{{ url_for('orders.manage') }}">Orders</a>
         {% endif %}
         {% if role == "admin" %}
             <a href="{{ url_for('auth.manage_users') }}">Users</a>
