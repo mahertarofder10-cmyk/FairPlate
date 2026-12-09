@@ -8,6 +8,7 @@ app = Flask(__name__)
 app.secret_key = "change-this-later"  # needed for login sessions
 
 # Connect each team member's part of the app
+app.register_blueprint(auth_bp)    # Person 1
 app.register_blueprint(stock_bp)   # Person 2
 app.register_blueprint(orders_bp)  # Person 3
 
