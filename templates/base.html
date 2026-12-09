@@ -9,11 +9,20 @@
 <body>
     <nav>
         <a href="{{ url_for('home') }}" class="logo">FairPlate</a>
-        <a href="{{ url_for('orders.browse') }}">Order items</a>
-        <a href="{{ url_for('stock.stock_list') }}">Stock</a>
+
+        {% set role = session.get("role") %}
+        {% if role == "recipient" %}
+            <a href="{{ url_for('orders.browse') }}">Order items</a>
+        {% endif %}
+        {% if role in ["staff", "admin"] %}
+            <a href="{{ url_for('stock.stock_list') }}">Stock</a>
+        {% endif %}
+        {% if role == "admin" %}
+            <a href="{{ url_for('auth.manage_users') }}">Users</a>
+        {% endif %}
 
         {% if session.get("user_id") %}
-            <span class="right">Hi, {{ session.get("name") }}</span>
+            <span class="right">Hi, {{ session.get("name") }} ({{ role }})</span>
             <a href="{{ url_for('auth.logout') }}">Logout</a>
         {% else %}
             <a href="{{ url_for('auth.login') }}" class="right">Login</a>
