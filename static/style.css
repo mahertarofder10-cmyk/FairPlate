@@ -26,3 +26,59 @@ main {
     margin: 30px auto;
     padding: 0 20px;
 }
+/* Login and register forms */
+.right {
+    margin-left: auto;
+}
+
+nav {
+    display: flex;
+    align-items: center;
+}
+
+nav span {
+    color: white;
+    margin-right: 18px;
+}
+
+.form {
+    display: flex;
+    flex-direction: column;
+    max-width: 360px;
+    gap: 6px;
+}
+
+.form input {
+    padding: 8px;
+    font-size: 16px;
+    border: 1px solid #aaa;
+    border-radius: 4px;
+    margin-bottom: 10px;
+}
+
+.form button {
+    padding: 10px;
+    font-size: 16px;
+    background: #2e7d4f;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+/* Messages shown after actions */
+.flash {
+    padding: 10px 14px;
+    border-radius: 4px;
+    margin-bottom: 16px;
+}
+
+.flash.success {
+    background: #e3f4e8;
+    color: #1e5a36;
+}
+
+.flash.error {
+    background: #fde8e8;
+    color: #8a1c1c;
+}
