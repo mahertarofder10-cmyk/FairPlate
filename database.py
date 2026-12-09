@@ -1,5 +1,6 @@
 # database.py - connects to the SQLite database and creates the tables
 import sqlite3
+from datetime import date, timedelta
 from flask import g
 from werkzeug.security import generate_password_hash
 
@@ -71,6 +72,20 @@ def init_db():
             "INSERT OR IGNORE INTO users (name, email, password_hash, role) VALUES (?, ?, ?, ?)",
             (name, email, generate_password_hash(password), role),
         )
-
+    # Demo stock so the app can be tested (only added when the items table is empty)
+    if db.execute("SELECT COUNT(*) FROM items").fetchone()[0] == 0:
+        today = date.today()
+        demo_items = [
+            ("Rice 1kg", "Food", 20, (today + timedelta(days=60)).isoformat(), None),
+            ("Pasta 500g", "Food", 15, (today + timedelta(days=90)).isoformat(), None),
+            ("Milk 1L", "Food", 4, (today + timedelta(days=2)).isoformat(), None),
+            ("Bread", "Food", 6, (today - timedelta(days=1)).isoformat(), None),
+            ("Winter coat", "Clothes", 3, None, "M"),
+            ("Gloves", "Clothes", 10, None, "S"),
+        ]
+        db.executemany(
+            "INSERT INTO items (name, category, quantity, expiry_date, size) VALUES (?, ?, ?, ?, ?)",
+            demo_items,
+        )
     db.commit()
     db.close()
