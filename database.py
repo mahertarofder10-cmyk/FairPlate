@@ -1,0 +1,62 @@
+import sqlite3
+from flask import g
+
+DATABASE = "fairplate.db"
+
+
+def get_db():
+	# Open the database once per request and reuse it
+	if "db" not in g:
+		g.db = sqlite3.connect(DATABASE)
+		g.db.row_factory = sqlite3.Row  # lets us use row["name"]
+	return g.db
+
+
+def close_db(error=None):
+	# Close the database at the end of each request
+	db = g.pop("db", None)
+	if db is not None:
+		db.close()
+
+
+def init_db():
+	# Create all tables if they do not exist yet
+	db = sqlite3.connect(DATABASE)
+	db.executescript("""
+	CREATE TABLE IF NOT EXISTS users (
+		id INTEGER PRIMARY KEY AUTOINCREMENT,
+		name TEXT NOT NULL,
+		email TEXT UNIQUE NOT NULL,
+		password_hash TEXT NOT NULL,
+		role TEXT NOT NULL DEFAULT 'recipient'
+	);
+
+	CREATE TABLE IF NOT EXISTS items (
+		id INTEGER PRIMARY KEY AUTOINCREMENT,
+		name TEXT NOT NULL,
+		category TEXT NOT NULL,
+		quantity INTEGER NOT NULL,
+		expiry_date TEXT,
+		size TEXT
+	);
+
+	CREATE TABLE IF NOT EXISTS orders (
+		id INTEGER PRIMARY KEY AUTOINCREMENT,
+		user_id INTEGER NOT NULL,
+		status TEXT NOT NULL DEFAULT 'Ordered',
+		pickup_code TEXT,
+		created_at TEXT NOT NULL,
+		FOREIGN KEY (user_id) REFERENCES users (id)
+	);
+
+	CREATE TABLE IF NOT EXISTS order_items (
+		id INTEGER PRIMARY KEY AUTOINCREMENT,
+		order_id INTEGER NOT NULL,
+		item_id INTEGER NOT NULL,
+		quantity INTEGER NOT NULL,
+		FOREIGN KEY (order_id) REFERENCES orders (id),
+		FOREIGN KEY (item_id) REFERENCES items (id)
+	);
+	""")
+	db.commit()
+	db.close()
