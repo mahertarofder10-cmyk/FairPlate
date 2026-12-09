@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>My orders</h1>
+
+{% if orders %}
+<table>
+	<tr>
+		<th>Order</th>
+		<th>Items</th>
+		<th>Date</th>
+		<th>Status</th>
+		<th>Pickup code</th>
+	</tr>
+	{% for order in orders %}
+	<tr>
+		<td>#{{ order["id"] }}</td>
+		<td>{{ order["item_list"] }}</td>
+		<td>{{ order["created_at"][:10] }}</td>
+		<td><span class="status {{ order['status'] | lower }}">{{ order["status"] }}</span></td>
+		<td>
+			{% if order["status"] == "Ready" and order["pickup_code"] %}
+				<strong>{{ order["pickup_code"] }}</strong>
+			{% else %}
+				-
+			{% endif %}
+		</td>
+	</tr>
+	{% endfor %}
+</table>
+{% else %}
+<p>You have no orders yet. <a href="{{ url_for('orders.browse') }}">Order items</a></p>
+{% endif %}
+{% endblock %}

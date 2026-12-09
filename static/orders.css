@@ -1,0 +1,37 @@
+/* Order pages */
+.qty-input {
+    width: 70px;
+    padding: 6px;
+    font-size: 14px;
+}
+
+.main-button {
+    margin-top: 16px;
+    padding: 10px 20px;
+    font-size: 16px;
+    background: #2e7d4f;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.status {
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-size: 14px;
+    background: #eee;
+}
+
+.status.packed {
+    background: #fff3cd;
+}
+
+.status.ready {
+    background: #d4edda;
+    font-weight: bold;
+}
+
+.status.collected {
+    background: #d6d8db;
+}
