@@ -1,3 +1,4 @@
+from datetime import date, datetime
 from flask import Blueprint, render_template, request, redirect, url_for
 from database import get_db
 
@@ -7,7 +8,25 @@ stock_bp = Blueprint("stock", __name__)
 @stock_bp.route("/")
 def stock_list():
     db = get_db()
-    items = db.execute("SELECT * FROM items ORDER BY id DESC").fetchall()
+    rows = db.execute("SELECT * FROM items ORDER BY id DESC").fetchall()
+
+    today = date.today()
+    items = []
+    for row in rows:
+        item = dict(row)
+        item["low_stock"] = item["quantity"] <= 3
+        item["expiry_status"] = None
+
+        if item["category"] == "Food" and item["expiry_date"]:
+            exp_date = datetime.strptime(item["expiry_date"], "%Y-%m-%d").date()
+            days_left = (exp_date - today).days
+            if days_left < 0:
+                item["expiry_status"] = "Expired"
+            elif days_left <= 3:
+                item["expiry_status"] = "Expiring Soon"
+
+        items.append(item)
+
     return render_template("stock/stock_list.html", items=items)
 
 

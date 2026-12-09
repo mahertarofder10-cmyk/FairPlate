@@ -12,15 +12,29 @@
         <th>Quantity</th>
         <th>Expiry Date (Food)</th>
         <th>Size (Clothes)</th>
+        <th>Alerts</th>
         <th>Actions</th>
     </tr>
     {% for item in items %}
-    <tr>
+    <tr {% if item.expiry_status == 'Expired' %}style="background-color: #ffe6e6;"{% elif item.low_stock or item.expiry_status == 'Expiring Soon' %}style="background-color: #fff8e1;"{% endif %}>
         <td>{{ item.name }}</td>
         <td>{{ item.category }}</td>
         <td>{{ item.quantity }}</td>
         <td>{{ item.expiry_date or "-" }}</td>
         <td>{{ item.size or "-" }}</td>
+        <td>
+            {% if item.low_stock %}
+                <span style="background-color: #ff9800; color: white; padding: 3px 6px; border-radius: 4px; font-size: 12px;">Low Stock</span>
+            {% endif %}
+            {% if item.expiry_status == 'Expired' %}
+                <span style="background-color: #d32f2f; color: white; padding: 3px 6px; border-radius: 4px; font-size: 12px;">Expired</span>
+            {% elif item.expiry_status == 'Expiring Soon' %}
+                <span style="background-color: #f57c00; color: white; padding: 3px 6px; border-radius: 4px; font-size: 12px;">Expiring Soon</span>
+            {% endif %}
+            {% if not item.low_stock and not item.expiry_status %}
+                -
+            {% endif %}
+        </td>
         <td>
             <a href="{{ url_for('stock.edit_stock', item_id=item.id) }}">Edit</a>
             <form method="POST" action="{{ url_for('stock.delete_stock', item_id=item.id) }}" style="display:inline;">
