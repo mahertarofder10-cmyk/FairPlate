@@ -1,5 +1,29 @@
 {% extends "base.html" %}
 {% block content %}
-<h1>Stock</h1>
-<p>Coming soon (Issue #4).</p>
+<h1>Stock Management</h1>
+
+<p><a href="{{ url_for('stock.add_stock') }}">+ Add New Stock Item</a></p>
+
+{% if items %}
+<table border="1" cellpadding="8">
+    <tr>
+        <th>Name</th>
+        <th>Category</th>
+        <th>Quantity</th>
+        <th>Expiry Date (Food)</th>
+        <th>Size (Clothes)</th>
+    </tr>
+    {% for item in items %}
+    <tr>
+        <td>{{ item.name }}</td>
+        <td>{{ item.category }}</td>
+        <td>{{ item.quantity }}</td>
+        <td>{{ item.expiry_date or "-" }}</td>
+        <td>{{ item.size or "-" }}</td>
+    </tr>
+    {% endfor %}
+</table>
+{% else %}
+<p>No stock items yet. Click "Add New Stock Item" to add one.</p>
+{% endif %}
 {% endblock %}
