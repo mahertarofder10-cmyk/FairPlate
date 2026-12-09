@@ -1,11 +1,13 @@
 from datetime import date, datetime
 from flask import Blueprint, render_template, request, redirect, url_for
 from database import get_db
+from auth import role_required
 
-stock_bp = Blueprint("stock", __name__)
+stock_bp = Blueprint("stock", __name__, url_prefix="/stock")
 
 
 @stock_bp.route("/")
+@role_required("staff", "admin")
 def stock_list():
     db = get_db()
     rows = db.execute("SELECT * FROM items ORDER BY id DESC").fetchall()
@@ -14,7 +16,7 @@ def stock_list():
     items = []
     for row in rows:
         item = dict(row)
-        item["low_stock"] = item["quantity"] <= 3
+        item["low_stock"] = item["quantity"] < 5
         item["expiry_status"] = None
 
         if item["category"] == "Food" and item["expiry_date"]:
@@ -31,6 +33,7 @@ def stock_list():
 
 
 @stock_bp.route("/add", methods=["GET", "POST"])
+@role_required("staff", "admin")
 def add_stock():
     if request.method == "POST":
         name = request.form.get("name", "").strip()
@@ -76,6 +79,7 @@ def add_stock():
 
 
 @stock_bp.route("/edit/<int:item_id>", methods=["GET", "POST"])
+@role_required("staff", "admin")
 def edit_stock(item_id):
     db = get_db()
     item = db.execute("SELECT * FROM items WHERE id = ?", (item_id,)).fetchone()
@@ -115,6 +119,7 @@ def edit_stock(item_id):
 
 
 @stock_bp.route("/delete/<int:item_id>", methods=["POST"])
+@role_required("staff", "admin")
 def delete_stock(item_id):
     db = get_db()
     db.execute("DELETE FROM items WHERE id = ?", (item_id,))
