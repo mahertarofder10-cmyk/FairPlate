@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Create an account</h1>
+
+<form method="post" class="form">
+	<label for="name">Name</label>
+	<input type="text" id="name" name="name" required>
+
+	<label for="email">Email</label>
+	<input type="email" id="email" name="email" required>
+
+	<label for="password">Password (at least 6 characters)</label>
+	<input type="password" id="password" name="password" required>
+
+	<button type="submit">Register</button>
+</form>
+
+<p>Already have an account? <a href="{{ url_for('auth.login') }}">Log in</a></p>
+{% endblock %}
