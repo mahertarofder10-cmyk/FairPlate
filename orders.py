@@ -1,4 +1,5 @@
-# orders.py - browse items, place orders, order status (Person 3)
+# orders.py - browse items, place orders, order status, and locker collection
+import random
 from datetime import date, datetime, timedelta
 from flask import Blueprint, render_template, request, redirect, url_for, flash, session
 from auth import role_required
@@ -13,6 +14,18 @@ STATUSES = ["Ordered", "Packed", "Ready", "Collected"]
 def is_expired(item):
     # Food with an expiry date before today is expired
     return bool(item["expiry_date"]) and item["expiry_date"] < date.today().isoformat()
+
+
+def _generate_pickup_code(db):
+    # Create a unique 4-digit code not currently in use by another Ready order
+    while True:
+        code = f"{random.randint(0, 9999):04d}"
+        exists = db.execute(
+            "SELECT id FROM orders WHERE pickup_code = ? AND status = 'Ready'",
+            (code,),
+        ).fetchone()
+        if exists is None:
+            return code
 
 
 @orders_bp.route("/")
@@ -138,8 +151,41 @@ def next_status(order_id):
         flash(f"Order #{order_id} is already {order['status']}.", "error")
     else:
         new_status = STATUSES[STATUSES.index(order["status"]) + 1]
-        db.execute("UPDATE orders SET status = ? WHERE id = ?", (new_status, order_id))
+        if new_status == "Ready":
+            pickup_code = _generate_pickup_code(db)
+            db.execute(
+                "UPDATE orders SET status = ?, pickup_code = ? WHERE id = ?",
+                (new_status, pickup_code, order_id),
+            )
+        else:
+            db.execute("UPDATE orders SET status = ? WHERE id = ?", (new_status, order_id))
         db.commit()
         flash(f"Order #{order_id} is now {new_status}.", "success")
 
     return redirect(url_for("orders.manage"))
+
+
+@orders_bp.route("/locker", methods=["GET", "POST"])
+def locker():
+    if request.method == "POST":
+        code = request.form.get("code", "").strip()
+        if len(code) != 4 or not code.isdigit():
+            flash("Invalid code", "error")
+            return render_template("orders/locker.html")
+
+        db = get_db()
+        order = db.execute(
+            "SELECT * FROM orders WHERE pickup_code = ? AND status = 'Ready'",
+            (code,),
+        ).fetchone()
+
+        if order is None:
+            flash("Invalid code", "error")
+            return render_template("orders/locker.html")
+
+        db.execute("UPDATE orders SET status = 'Collected' WHERE id = ?", (order["id"],))
+        db.commit()
+        flash(f"Locker unlocked! Order #{order['id']} is now Collected.", "success")
+        return redirect(url_for("orders.locker"))
+
+    return render_template("orders/locker.html")
