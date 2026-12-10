@@ -23,6 +23,7 @@
         {% if role == "admin" %}
             <a href="{{ url_for('auth.manage_users') }}">Users</a>
         {% endif %}
+        <a href="{{ url_for('orders.locker') }}">Locker</a>
 
         {% if session.get("user_id") %}
             <span class="right">Hi, {{ session.get("name") }} ({{ role }})</span>

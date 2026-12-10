@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Locker collection</h1>
+<p>Enter your 4-digit pickup code to unlock your locker and collect your order.</p>
+
+<form method="post">
+    <label for="code">4-digit pickup code</label>
+    <input
+        type="text"
+        id="code"
+        name="code"
+        maxlength="4"
+        pattern="\d{4}"
+        inputmode="numeric"
+        placeholder="e.g. 4821"
+        required
+        autofocus
+    >
+    <button type="submit">Collect order</button>
+</form>
+{% endblock %}
