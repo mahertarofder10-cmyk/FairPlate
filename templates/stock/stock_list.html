@@ -1,50 +1,112 @@
 {% extends "base.html" %}
 {% block content %}
-<h1>Stock Management</h1>
+<link rel="stylesheet" href="{{ url_for('static', filename='stock.css') }}">
 
-<p><a href="{{ url_for('stock.add_stock') }}">+ Add New Stock Item</a></p>
+<div class="stock-header">
+    <h1 style="margin: 0;">Stock Management</h1>
+    <div class="stock-actions-top">
+        <a href="{{ url_for('stock.add_stock') }}" class="btn-stock btn-primary-green">+ Add New Stock Item</a>
+        <a href="{{ url_for('stock.stock_history') }}" class="btn-stock btn-secondary-outline">Activity History</a>
+        <a href="{{ url_for('stock.export_stock_csv') }}" class="btn-stock btn-secondary-outline">Export CSV</a>
+    </div>
+</div>
+
+<!-- Summary Dashboard Cards -->
+<div class="stock-summary-grid">
+    <div class="summary-card">
+        <div class="summary-card-label">Total Stock Items</div>
+        <div class="summary-card-value">{{ summary.total_items }}</div>
+    </div>
+    <div class="summary-card">
+        <div class="summary-card-label">Total Units Available</div>
+        <div class="summary-card-value">{{ summary.total_units }}</div>
+    </div>
+    <div class="summary-card warning-card">
+        <div class="summary-card-label">Low Stock (&lt; 5)</div>
+        <div class="summary-card-value">{{ summary.low_stock_count }}</div>
+    </div>
+    <div class="summary-card danger-card">
+        <div class="summary-card-label">Expiring / Expired</div>
+        <div class="summary-card-value">{{ summary.expiring_count }}</div>
+    </div>
+</div>
+
+<!-- Search & Filter Bar -->
+<form method="GET" action="{{ url_for('stock.stock_list') }}" class="stock-filter-bar">
+    <input type="text" name="q" placeholder="Search item by name..." value="{{ search_query }}">
+    <select name="category">
+        <option value="">All Categories</option>
+        <option value="Food" {% if category_filter == "Food" %}selected{% endif %}>Food</option>
+        <option value="Clothes" {% if category_filter == "Clothes" %}selected{% endif %}>Clothes</option>
+    </select>
+    <select name="alert">
+        <option value="">All Alerts</option>
+        <option value="low_stock" {% if alert_filter == "low_stock" %}selected{% endif %}>Low Stock (&lt; 5)</option>
+        <option value="expiring" {% if alert_filter == "expiring" %}selected{% endif %}>Expiring / Expired</option>
+    </select>
+    <button type="submit" class="btn-stock btn-primary-green">Filter</button>
+    {% if search_query or category_filter or alert_filter %}
+        <a href="{{ url_for('stock.stock_list') }}" class="btn-stock btn-secondary-outline">Reset</a>
+    {% endif %}
+</form>
 
 {% if items %}
-<table border="1" cellpadding="8">
-    <tr>
-        <th>Name</th>
-        <th>Category</th>
-        <th>Quantity</th>
-        <th>Expiry Date (Food)</th>
-        <th>Size (Clothes)</th>
-        <th>Alerts</th>
-        <th>Actions</th>
-    </tr>
-    {% for item in items %}
-    <tr {% if item.expiry_status == 'Expired' %}style="background-color: #ffe6e6;"{% elif item.low_stock or item.expiry_status == 'Expiring Soon' %}style="background-color: #fff8e1;"{% endif %}>
-        <td>{{ item.name }}</td>
-        <td>{{ item.category }}</td>
-        <td>{{ item.quantity }}</td>
-        <td>{{ item.expiry_date or "-" }}</td>
-        <td>{{ item.size or "-" }}</td>
-        <td>
-            {% if item.low_stock %}
-                <span style="background-color: #ff9800; color: white; padding: 3px 6px; border-radius: 4px; font-size: 12px;">Low Stock</span>
-            {% endif %}
-            {% if item.expiry_status == 'Expired' %}
-                <span style="background-color: #d32f2f; color: white; padding: 3px 6px; border-radius: 4px; font-size: 12px;">Expired</span>
-            {% elif item.expiry_status == 'Expiring Soon' %}
-                <span style="background-color: #f57c00; color: white; padding: 3px 6px; border-radius: 4px; font-size: 12px;">Expiring Soon</span>
-            {% endif %}
-            {% if not item.low_stock and not item.expiry_status %}
-                -
-            {% endif %}
-        </td>
-        <td>
-            <a href="{{ url_for('stock.edit_stock', item_id=item.id) }}">Edit</a>
-            <form method="POST" action="{{ url_for('stock.delete_stock', item_id=item.id) }}" style="display:inline;">
-                <button type="submit" onclick="return confirm('Delete this item?');">Delete</button>
-            </form>
-        </td>
-    </tr>
-    {% endfor %}
+<table>
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Category</th>
+            <th>Quantity</th>
+            <th>Expiry Date (Food)</th>
+            <th>Size (Clothes)</th>
+            <th>Alerts</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for item in items %}
+        <tr {% if item.expiry_status == 'Expired' %}class="expired-row"{% endif %}>
+            <td>{{ item.name }}</td>
+            <td>{{ item.category }}</td>
+            <td>
+                <div class="qty-control-group">
+                    <form method="POST" action="{{ url_for('stock.adjust_stock', item_id=item.id) }}" style="display:inline;">
+                        <input type="hidden" name="change" value="-1">
+                        <button type="submit" class="qty-btn" title="Decrease by 1" {% if item.quantity <= 1 %}disabled{% endif %}>-</button>
+                    </form>
+                    <span><strong>{{ item.quantity }}</strong></span>
+                    <form method="POST" action="{{ url_for('stock.adjust_stock', item_id=item.id) }}" style="display:inline;">
+                        <input type="hidden" name="change" value="1">
+                        <button type="submit" class="qty-btn" title="Increase by 1">+</button>
+                    </form>
+                </div>
+            </td>
+            <td>{{ item.expiry_date or '-' }}</td>
+            <td>{{ item.size or '-' }}</td>
+            <td>
+                {% if item.low_stock %}
+                    <span class="badge badge-low">Low Stock</span>
+                {% endif %}
+                {% if item.expiry_status == 'Expiring Soon' %}
+                    <span class="badge badge-expiring">Expiring Soon</span>
+                {% elif item.expiry_status == 'Expired' %}
+                    <span class="badge badge-expired">Expired</span>
+                {% endif %}
+                {% if not item.low_stock and not item.expiry_status %}
+                    <span style="color: #64748b; font-size: 13px;">OK</span>
+                {% endif %}
+            </td>
+            <td>
+                <a href="{{ url_for('stock.edit_stock', item_id=item.id) }}">Edit</a>
+                <form method="POST" action="{{ url_for('stock.delete_stock', item_id=item.id) }}" style="display:inline;" onsubmit="return confirm('Delete this item?');">
+                    <button type="submit">Delete</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
 </table>
 {% else %}
-<p>No stock items yet. Click "Add New Stock Item" to add one.</p>
+<p>No stock items match your filter. <a href="{{ url_for('stock.add_stock') }}">Add a new stock item</a> or <a href="{{ url_for('stock.stock_list') }}">reset filters</a>.</p>
 {% endif %}
 {% endblock %}

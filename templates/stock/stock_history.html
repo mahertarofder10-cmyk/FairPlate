@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='stock.css') }}">
+
+<div class="stock-header">
+    <h1 style="margin: 0;">Stock Activity History</h1>
+    <div class="stock-actions-top">
+        <a href="{{ url_for('stock.stock_list') }}" class="btn-stock btn-secondary-outline">&larr; Back to Stock</a>
+    </div>
+</div>
+
+{% if logs %}
+<table>
+    <thead>
+        <tr>
+            <th>Date &amp; Time</th>
+            <th>Action</th>
+            <th>Item Name</th>
+            <th>Details</th>
+            <th>Staff Member</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for log in logs %}
+        <tr>
+            <td>{{ log.created_at }}</td>
+            <td>
+                <span class="log-badge {% if log.action == 'Deleted' %}log-delete{% elif log.action == 'Adjusted' %}log-adjust{% endif %}">
+                    {{ log.action }}
+                </span>
+            </td>
+            <td><strong>{{ log.item_name }}</strong></td>
+            <td>{{ log.details }}</td>
+            <td>{{ log.performed_by }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p>No stock activity recorded yet. Add, adjust, edit, or delete an item to see logs here.</p>
+{% endif %}
+{% endblock %}
