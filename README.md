@@ -121,8 +121,8 @@ FairPlate/
 | Name | GitHub | Main work |
 |---|---|---|
 | Md Maher Tarafder | [mahertarofder10-cmyk](https://github.com/mahertarofder10-cmyk) | Project setup, database, login and roles, ordering system, automated tests, GitHub Actions |
-| Mitika singh Thapa | [Mitika77](https://github.com/Mitika77) | Stock management, expiry and low-stock alerts, stock enhancements, pickup code and locker |
-| Miran | – | Technical report writing (with the team) |
+| Mitika Singh Thapa | [Mitika77](https://github.com/Mitika77) | Stock management, expiry and low-stock alerts, stock enhancements, pickup code and locker |
+| Miran Hossain | [miranhossain7](https://github.com/miranhossain7) | Checked and proofread the technical report |
 
 ---
 
